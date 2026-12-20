@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SwiftPOS - Sari-Sari Store & Grocery POS</title>
+    <!-- Premium font configuration -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui'],
+                    },
+                    colors: {
+                        primary: '#4f46e5',
+                        secondary: '#0f172a',
+                        accent: '#10b981'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Mobile tap highlight reset */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 font-sans min-h-screen lg:h-screen flex flex-col lg:flex-row overflow-x-hidden lg:overflow-hidden">
+    
+    
+    <!-- Mobile Top Header Bar -->
+    <header class="lg:hidden bg-secondary text-white p-3.5 flex items-center justify-between shadow-lg sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white shadow-md">
+                <i data-lucide="store" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="text-base font-bold tracking-wider text-white">SwiftPOS</h1>
+                <p class="text-[9px] text-indigo-400 font-semibold uppercase tracking-widest leading-none">Sari-Sari Store</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-2">
+            <button onclick="toggleMobileMenu()" class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white transition-colors" title="Toggle Navigation">
+                <i data-lucide="menu" class="w-6 h-6" id="menuIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Slide-out Drawer Overlay -->
+    <div id="mobileMenuOverlay" onclick="toggleMobileMenu()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity"></div>
+    
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenuDrawer" class="fixed top-0 left-0 bottom-0 w-72 bg-secondary text-white z-50 transform -translate-x-full transition-transform duration-300 flex flex-col lg:hidden shadow-2xl">
+        <div class="p-5 flex items-center justify-between border-b border-slate-800">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                    <i data-lucide="store" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-wider text-white">SwiftPOS</h1>
+                    <p class="text-[10px] text-indigo-400 font-semibold uppercase leading-none">Menu</p>
+                </div>
+            </div>
+            <button onclick="toggleMobileMenu()" class="text-slate-400 hover:text-white p-1">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+            
+            <a href="#dashboard" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-slate-300 hover:bg-slate-800">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+            </a>
+            
+            
+            <a href="#pos" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-slate-300 hover:bg-slate-800">
+                <i data-lucide="calculator" class="w-5 h-5"></i> Point of Sale
+            </a>
+
+            <a href="#lending" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-slate-300 hover:bg-slate-800">
+                <i data-lucide="book-open" class="w-5 h-5"></i> Lending / Utang
+            </a>
+            
+            <a href="#receipts" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all bg-primary text-white font-semibold">
+                <i data-lucide="receipt" class="w-5 h-5"></i> Receipts & Sales
+            </a>
+
+            <a href="#shifts" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-slate-300 hover:bg-slate-800">
+                <i data-lucide="clock" class="w-5 h-5"></i> Shifts
+            </a>
+
+            
+            <div class="pt-4 pb-1">
+                <p class="px-4 text-[10px] font-bold uppercase tracking-wider text-slate-500">Administration</p>
+            </div>
+            
+            <a href="#stocks" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-slate-300 hover:bg-slate-800">
+                <i data-lucide="package" class="w-5 h-5"></i> Stocks & Products
+            </a>
+
+            <a href="#media" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-slate-300 hover:bg-slate-800">
+                <i data-lucide="image" class="w-5 h-5"></i> Media Gallery
+            </a>
+
+            <a href="#finance" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-slate-300 hover:bg-slate-800">
+                <i data-lucide="piggy-bank" class="w-5 h-5"></i> Finance & Profit
+            </a>
+
+            <a href="#users" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-slate-300 hover:bg-slate-800">
+                <i data-lucide="users" class="w-5 h-5"></i> Manage Cashiers
+            </a>
+            
+        </nav>
+
+        <div class="p-4 border-t border-slate-800 bg-[#070a11]">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-sm shrink-0">
+                        A
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold truncate text-white leading-none">Store Manager Admin</p>
+                        <span class="text-[10px] text-slate-400 capitalize font-semibold leading-none">admin</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <a href="#change-password" class="p-2 text-slate-400 hover:text-indigo-400" title="Change Password">
+                        <i data-lucide="key" class="w-4 h-4"></i>
+                    </a>
+                    <a href="#logout" class="p-2 text-slate-400 hover:text-red-400" title="Sign Out">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="hidden lg:flex w-64 bg-[#0f172a] text-white flex-col h-full shadow-2xl z-20 shrink-0">
+        <!-- Logo Header -->
+        <div class="p-5 flex items-center justify-between border-b border-slate-800">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                    <i data-lucide="store" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-wider text-white">SwiftPOS</h1>
+                    <p class="text-[10px] text-indigo-400 font-semibold uppercase tracking-widest leading-none">Sari-Sari Store POS</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Items -->
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+            
+            <a href="#dashboard" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 text-slate-300 hover:bg-slate-800 hover:text-white">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+            </a>
+            
+            
+            <a href="#pos" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 text-slate-300 hover:bg-slate-800 hover:text-white">
+                <i data-lucide="calculator" class="w-5 h-5"></i> Point of Sale
+            </a>
+
+            <a href="#lending" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 text-slate-300 hover:bg-slate-800 hover:text-white">
+                <i data-lucide="book-open" class="w-5 h-5"></i> Lending / Utang
+            </a>
+            
+            <a href="#receipts" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 bg-primary text-white shadow-lg shadow-indigo-600/30 font-semibold">
+                <i data-lucide="receipt" class="w-5 h-5"></i> Receipts & Sales
+            </a>
+
+            <a href="#shifts" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 text-slate-300 hover:bg-slate-800 hover:text-white">
+                <i data-lucide="clock" class="w-5 h-5"></i> Shifts
+            </a>
+
+            
+            <div class="pt-4 pb-1">
+                <p class="px-4 text-[10px] font-bold uppercase tracking-wider text-slate-500">Administration</p>
+            </div>
+            
+            <a href="#stocks" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 text-slate-300 hover:bg-slate-800 hover:text-white">
+                <i data-lucide="package" class="w-5 h-5"></i> Stocks & Products
+            </a>
+
+            <a href="#media" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 text-slate-300 hover:bg-slate-800 hover:text-white">
+                <i data-lucide="image" class="w-5 h-5"></i> Media Gallery
+            </a>
+
+            <a href="#finance" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 text-slate-300 hover:bg-slate-800 hover:text-white">
+                <i data-lucide="piggy-bank" class="w-5 h-5"></i> Finance & Profit
+            </a>
+
+            <a href="#users" class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 text-slate-300 hover:bg-slate-800 hover:text-white">
+                <i data-lucide="users" class="w-5 h-5"></i> Manage Cashiers
+            </a>
+            
+        </nav>
+
+        <!-- User Profile & Logout -->
+        <div class="p-4 border-t border-slate-850 bg-slate-950/50">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3 font-sans min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center font-bold text-sm shadow-md shrink-0">
+                        A
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold truncate text-white leading-none">Store Manager Admin</p>
+                        <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider bg-slate-800 text-slate-300 mt-1.5 leading-none">
+                            admin
+                        </span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <a href="#change-password" class="p-2 text-slate-400 hover:text-indigo-400 hover:bg-slate-800 rounded-lg transition-colors" title="Change Password">
+                        <i data-lucide="key" class="w-4 h-4"></i>
+                    </a>
+                    <a href="#logout" onclick="playAudio('click')" class="p-2 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-lg transition-colors" title="Sign Out">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </aside>
+    
+
+    <main class="flex-1 flex flex-col h-full overflow-hidden relative">
+        <!-- Flash Messages -->
+        <div class="absolute top-4 right-4 z-50 space-y-2 pointer-events-none">
+            
+                
+            
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 sm:p-5 md:p-6 bg-slate-50/50">
+            
+<div class="max-w-7xl mx-auto space-y-6">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-black text-gray-900 tracking-tight flex items-center gap-2.5">
+                <div class="p-2 bg-indigo-600 text-white rounded-xl shadow-md shadow-indigo-500/20">
+                    <i data-lucide="receipt" class="w-6 h-6"></i>
+                </div>
+                Sales Receipts & Audit History
+            </h1>
+            <p class="text-xs text-gray-500 mt-1">Review itemized sales transactions, payment history, and download reports</p>
+        </div>
+
+        
+        <a href="#receipts/export" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-600/30 transition-all flex items-center gap-2">
+            <i data-lucide="download" class="w-4 h-4"></i> Export Sales CSV
+        </a>
+        
+    </div>
+
+    <!-- Receipts Filter Bar -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 flex flex-col sm:flex-row gap-3 items-center justify-between">
+        <div class="relative flex-1 w-full">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                <i data-lucide="search" class="w-4 h-4"></i>
+            </div>
+            <input type="text" id="receiptSearch" onkeyup="filterReceipts()" 
+                placeholder="Search Receipt ID, Cashier, or Borrower..."
+                class="pl-10 w-full rounded-xl border-gray-200 bg-gray-50 border py-2.5 text-xs focus:border-primary focus:outline-none">
+        </div>
+        
+        <div class="flex gap-2 w-full sm:w-auto">
+            <select id="typeFilter" onchange="filterReceipts()" class="rounded-xl border-gray-200 bg-gray-50 border py-2 px-3 text-xs font-semibold">
+                <option value="all">All Payment Types</option>
+                <option value="cash">Cash Sales</option>
+                <option value="utang">Utang / Credit</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Receipts Accordion List -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden divide-y divide-gray-100">
+        
+        <div class="p-5 hover:bg-gray-50/80 transition-colors receipt-card" data-payment="cash" data-search="#8 admin ">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex flex-col items-center justify-center font-black">
+                        <span class="text-[10px] text-indigo-400 font-bold">#</span>
+                        <span class="text-sm leading-none">8</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h4 class="font-black text-gray-900 text-base">₱191.00</h4>
+                            
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                    Cash Sale
+                                </span>
+                            
+                        </div>
+                        <p class="text-xs text-gray-400 mt-0.5 flex items-center gap-2">
+                            <span><i data-lucide="clock" class="w-3 h-3 inline mr-1"></i> Dec 20, 2026 01:43 PM</span>
+                            <span>•</span>
+                            <span><i data-lucide="user" class="w-3 h-3 inline mr-1"></i> admin</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleReceipt(8)" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition-colors flex items-center gap-1.5">
+                        Items Details <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" id="chevron-8"></i>
+                    </button>
+                    
+                    
+                    <form method="POST" action="/receipts/delete/8" onsubmit="return confirm('Permanently delete Receipt #8? Stock levels will not be reverted.');">
+                        <button type="submit" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors" title="Delete Receipt">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                    
+                </div>
+            </div>
+
+            <!-- Itemized Receipt Breakdown -->
+            <div id="receipt-details-8" class="hidden mt-4 pt-4 border-t border-dashed border-gray-200">
+                <div class="bg-gray-50 rounded-2xl p-4 border border-gray-100 max-w-2xl">
+                    <h5 class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-3">Itemized Items Sold</h5>
+                    <div class="space-y-2">
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Royal Tru Orange 1.5L</span>
+                                <span class="text-gray-400 ml-2">(1.0 pcs @ ₱75.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱75.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Boy Bawang Garlic 100g</span>
+                                <span class="text-gray-400 ml-2">(2.0 pcs @ ₱28.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱56.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Hansel Mocha Biscuit Sandwich 31g</span>
+                                <span class="text-gray-400 ml-2">(6.0 pcs @ ₱10.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱60.00</span>
+                        </div>
+                        
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-gray-200 text-xs space-y-1">
+                        <div class="flex justify-between text-gray-500">
+                            <span>Subtotal</span>
+                            <span>₱191.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between font-black text-sm text-gray-900 pt-1">
+                            <span>Total Payable</span>
+                            <span>₱191.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between text-gray-500 pt-1">
+                            <span>Cash Tended: ₱200.00</span>
+                            <span class="font-bold text-emerald-700">Change: ₱9.00</span>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="p-5 hover:bg-gray-50/80 transition-colors receipt-card" data-payment="utang" data-search="#7 admin Mang Jun">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex flex-col items-center justify-center font-black">
+                        <span class="text-[10px] text-indigo-400 font-bold">#</span>
+                        <span class="text-sm leading-none">7</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h4 class="font-black text-gray-900 text-base">₱186.00</h4>
+                            
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                    Utang: Mang Jun
+                                </span>
+                            
+                        </div>
+                        <p class="text-xs text-gray-400 mt-0.5 flex items-center gap-2">
+                            <span><i data-lucide="clock" class="w-3 h-3 inline mr-1"></i> Dec 20, 2026 01:43 PM</span>
+                            <span>•</span>
+                            <span><i data-lucide="user" class="w-3 h-3 inline mr-1"></i> admin</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleReceipt(7)" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition-colors flex items-center gap-1.5">
+                        Items Details <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" id="chevron-7"></i>
+                    </button>
+                    
+                    
+                    <form method="POST" action="/receipts/delete/7" onsubmit="return confirm('Permanently delete Receipt #7? Stock levels will not be reverted.');">
+                        <button type="submit" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors" title="Delete Receipt">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                    
+                </div>
+            </div>
+
+            <!-- Itemized Receipt Breakdown -->
+            <div id="receipt-details-7" class="hidden mt-4 pt-4 border-t border-dashed border-gray-200">
+                <div class="bg-gray-50 rounded-2xl p-4 border border-gray-100 max-w-2xl">
+                    <h5 class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-3">Itemized Items Sold</h5>
+                    <div class="space-y-2">
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">555 Sardines in Tomato Sauce 155g</span>
+                                <span class="text-gray-400 ml-2">(3.0 pcs @ ₱24.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱72.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Argentina Corned Beef 175g</span>
+                                <span class="text-gray-400 ml-2">(2.0 pcs @ ₱42.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱84.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Magic Sarap All-in-One Seasoning 8g</span>
+                                <span class="text-gray-400 ml-2">(5.0 pcs @ ₱6.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱30.00</span>
+                        </div>
+                        
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-gray-200 text-xs space-y-1">
+                        <div class="flex justify-between text-gray-500">
+                            <span>Subtotal</span>
+                            <span>₱186.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between font-black text-sm text-gray-900 pt-1">
+                            <span>Total Payable</span>
+                            <span>₱186.00</span>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="p-5 hover:bg-gray-50/80 transition-colors receipt-card" data-payment="cash" data-search="#6 admin ">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex flex-col items-center justify-center font-black">
+                        <span class="text-[10px] text-indigo-400 font-bold">#</span>
+                        <span class="text-sm leading-none">6</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h4 class="font-black text-gray-900 text-base">₱94.00</h4>
+                            
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                    Cash Sale
+                                </span>
+                            
+                        </div>
+                        <p class="text-xs text-gray-400 mt-0.5 flex items-center gap-2">
+                            <span><i data-lucide="clock" class="w-3 h-3 inline mr-1"></i> Dec 20, 2026 01:43 PM</span>
+                            <span>•</span>
+                            <span><i data-lucide="user" class="w-3 h-3 inline mr-1"></i> admin</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleReceipt(6)" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition-colors flex items-center gap-1.5">
+                        Items Details <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" id="chevron-6"></i>
+                    </button>
+                    
+                    
+                    <form method="POST" action="/receipts/delete/6" onsubmit="return confirm('Permanently delete Receipt #6? Stock levels will not be reverted.');">
+                        <button type="submit" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors" title="Delete Receipt">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                    
+                </div>
+            </div>
+
+            <!-- Itemized Receipt Breakdown -->
+            <div id="receipt-details-6" class="hidden mt-4 pt-4 border-t border-dashed border-gray-200">
+                <div class="bg-gray-50 rounded-2xl p-4 border border-gray-100 max-w-2xl">
+                    <h5 class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-3">Itemized Items Sold</h5>
+                    <div class="space-y-2">
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Surf Powder Sun Fresh Laundry Detergent 65g</span>
+                                <span class="text-gray-400 ml-2">(3.0 pcs @ ₱12.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱36.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Safeguard Pure White Bar Soap 130g</span>
+                                <span class="text-gray-400 ml-2">(1.0 pcs @ ₱58.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱58.00</span>
+                        </div>
+                        
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-gray-200 text-xs space-y-1">
+                        <div class="flex justify-between text-gray-500">
+                            <span>Subtotal</span>
+                            <span>₱94.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between font-black text-sm text-gray-900 pt-1">
+                            <span>Total Payable</span>
+                            <span>₱94.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between text-gray-500 pt-1">
+                            <span>Cash Tended: ₱100.00</span>
+                            <span class="font-bold text-emerald-700">Change: ₱6.00</span>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="p-5 hover:bg-gray-50/80 transition-colors receipt-card" data-payment="cash" data-search="#5 admin ">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex flex-col items-center justify-center font-black">
+                        <span class="text-[10px] text-indigo-400 font-bold">#</span>
+                        <span class="text-sm leading-none">5</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h4 class="font-black text-gray-900 text-base">₱164.00</h4>
+                            
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                    Cash Sale
+                                </span>
+                            
+                        </div>
+                        <p class="text-xs text-gray-400 mt-0.5 flex items-center gap-2">
+                            <span><i data-lucide="clock" class="w-3 h-3 inline mr-1"></i> Dec 20, 2026 01:43 PM</span>
+                            <span>•</span>
+                            <span><i data-lucide="user" class="w-3 h-3 inline mr-1"></i> admin</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleReceipt(5)" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition-colors flex items-center gap-1.5">
+                        Items Details <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" id="chevron-5"></i>
+                    </button>
+                    
+                    
+                    <form method="POST" action="/receipts/delete/5" onsubmit="return confirm('Permanently delete Receipt #5? Stock levels will not be reverted.');">
+                        <button type="submit" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors" title="Delete Receipt">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                    
+                </div>
+            </div>
+
+            <!-- Itemized Receipt Breakdown -->
+            <div id="receipt-details-5" class="hidden mt-4 pt-4 border-t border-dashed border-gray-200">
+                <div class="bg-gray-50 rounded-2xl p-4 border border-gray-100 max-w-2xl">
+                    <h5 class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-3">Itemized Items Sold</h5>
+                    <div class="space-y-2">
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Bear Brand Fortified Powdered Milk 33g</span>
+                                <span class="text-gray-400 ml-2">(6.0 pcs @ ₱18.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱108.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Milo Chocolate Malt Drink 24g</span>
+                                <span class="text-gray-400 ml-2">(4.0 pcs @ ₱14.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱56.00</span>
+                        </div>
+                        
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-gray-200 text-xs space-y-1">
+                        <div class="flex justify-between text-gray-500">
+                            <span>Subtotal</span>
+                            <span>₱164.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between font-black text-sm text-gray-900 pt-1">
+                            <span>Total Payable</span>
+                            <span>₱164.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between text-gray-500 pt-1">
+                            <span>Cash Tended: ₱200.00</span>
+                            <span class="font-bold text-emerald-700">Change: ₱36.00</span>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="p-5 hover:bg-gray-50/80 transition-colors receipt-card" data-payment="cash" data-search="#4 admin ">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex flex-col items-center justify-center font-black">
+                        <span class="text-[10px] text-indigo-400 font-bold">#</span>
+                        <span class="text-sm leading-none">4</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h4 class="font-black text-gray-900 text-base">₱420.00</h4>
+                            
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                    Cash Sale
+                                </span>
+                            
+                        </div>
+                        <p class="text-xs text-gray-400 mt-0.5 flex items-center gap-2">
+                            <span><i data-lucide="clock" class="w-3 h-3 inline mr-1"></i> Dec 20, 2026 01:43 PM</span>
+                            <span>•</span>
+                            <span><i data-lucide="user" class="w-3 h-3 inline mr-1"></i> admin</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleReceipt(4)" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition-colors flex items-center gap-1.5">
+                        Items Details <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" id="chevron-4"></i>
+                    </button>
+                    
+                    
+                    <form method="POST" action="/receipts/delete/4" onsubmit="return confirm('Permanently delete Receipt #4? Stock levels will not be reverted.');">
+                        <button type="submit" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors" title="Delete Receipt">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                    
+                </div>
+            </div>
+
+            <!-- Itemized Receipt Breakdown -->
+            <div id="receipt-details-4" class="hidden mt-4 pt-4 border-t border-dashed border-gray-200">
+                <div class="bg-gray-50 rounded-2xl p-4 border border-gray-100 max-w-2xl">
+                    <h5 class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-3">Itemized Items Sold</h5>
+                    <div class="space-y-2">
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Red Horse Beer 500ml</span>
+                                <span class="text-gray-400 ml-2">(6.0 pcs @ ₱70.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱420.00</span>
+                        </div>
+                        
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-gray-200 text-xs space-y-1">
+                        <div class="flex justify-between text-gray-500">
+                            <span>Subtotal</span>
+                            <span>₱420.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between font-black text-sm text-gray-900 pt-1">
+                            <span>Total Payable</span>
+                            <span>₱420.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between text-gray-500 pt-1">
+                            <span>Cash Tended: ₱500.00</span>
+                            <span class="font-bold text-emerald-700">Change: ₱80.00</span>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="p-5 hover:bg-gray-50/80 transition-colors receipt-card" data-payment="utang" data-search="#3 admin Aling Rosa">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex flex-col items-center justify-center font-black">
+                        <span class="text-[10px] text-indigo-400 font-bold">#</span>
+                        <span class="text-sm leading-none">3</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h4 class="font-black text-gray-900 text-base">₱139.00</h4>
+                            
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                    Utang: Aling Rosa
+                                </span>
+                            
+                        </div>
+                        <p class="text-xs text-gray-400 mt-0.5 flex items-center gap-2">
+                            <span><i data-lucide="clock" class="w-3 h-3 inline mr-1"></i> Dec 20, 2026 01:43 PM</span>
+                            <span>•</span>
+                            <span><i data-lucide="user" class="w-3 h-3 inline mr-1"></i> admin</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleReceipt(3)" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition-colors flex items-center gap-1.5">
+                        Items Details <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" id="chevron-3"></i>
+                    </button>
+                    
+                    
+                    <form method="POST" action="/receipts/delete/3" onsubmit="return confirm('Permanently delete Receipt #3? Stock levels will not be reverted.');">
+                        <button type="submit" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors" title="Delete Receipt">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                    
+                </div>
+            </div>
+
+            <!-- Itemized Receipt Breakdown -->
+            <div id="receipt-details-3" class="hidden mt-4 pt-4 border-t border-dashed border-gray-200">
+                <div class="bg-gray-50 rounded-2xl p-4 border border-gray-100 max-w-2xl">
+                    <h5 class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-3">Itemized Items Sold</h5>
+                    <div class="space-y-2">
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Lucky Me! Instant Pancit Canton Extra Hot 80g</span>
+                                <span class="text-gray-400 ml-2">(4.0 pcs @ ₱16.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱64.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Nescafé Original 3-in-1 Twin Pack 56g</span>
+                                <span class="text-gray-400 ml-2">(5.0 pcs @ ₱15.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱75.00</span>
+                        </div>
+                        
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-gray-200 text-xs space-y-1">
+                        <div class="flex justify-between text-gray-500">
+                            <span>Subtotal</span>
+                            <span>₱139.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between font-black text-sm text-gray-900 pt-1">
+                            <span>Total Payable</span>
+                            <span>₱139.00</span>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="p-5 hover:bg-gray-50/80 transition-colors receipt-card" data-payment="cash" data-search="#2 admin ">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex flex-col items-center justify-center font-black">
+                        <span class="text-[10px] text-indigo-400 font-bold">#</span>
+                        <span class="text-sm leading-none">2</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h4 class="font-black text-gray-900 text-base">₱254.00</h4>
+                            
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                    Cash Sale
+                                </span>
+                            
+                        </div>
+                        <p class="text-xs text-gray-400 mt-0.5 flex items-center gap-2">
+                            <span><i data-lucide="clock" class="w-3 h-3 inline mr-1"></i> Dec 20, 2026 01:43 PM</span>
+                            <span>•</span>
+                            <span><i data-lucide="user" class="w-3 h-3 inline mr-1"></i> admin</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleReceipt(2)" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition-colors flex items-center gap-1.5">
+                        Items Details <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" id="chevron-2"></i>
+                    </button>
+                    
+                    
+                    <form method="POST" action="/receipts/delete/2" onsubmit="return confirm('Permanently delete Receipt #2? Stock levels will not be reverted.');">
+                        <button type="submit" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors" title="Delete Receipt">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                    
+                </div>
+            </div>
+
+            <!-- Itemized Receipt Breakdown -->
+            <div id="receipt-details-2" class="hidden mt-4 pt-4 border-t border-dashed border-gray-200">
+                <div class="bg-gray-50 rounded-2xl p-4 border border-gray-100 max-w-2xl">
+                    <h5 class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-3">Itemized Items Sold</h5>
+                    <div class="space-y-2">
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Sinandomeng Rice</span>
+                                <span class="text-gray-400 ml-2">(3.0 Kg @ ₱54.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱162.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Century Tuna Flakes in Vegetable Oil 180g</span>
+                                <span class="text-gray-400 ml-2">(2.0 pcs @ ₱46.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱92.00</span>
+                        </div>
+                        
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-gray-200 text-xs space-y-1">
+                        <div class="flex justify-between text-gray-500">
+                            <span>Subtotal</span>
+                            <span>₱254.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between font-black text-sm text-gray-900 pt-1">
+                            <span>Total Payable</span>
+                            <span>₱254.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between text-gray-500 pt-1">
+                            <span>Cash Tended: ₱300.00</span>
+                            <span class="font-bold text-emerald-700">Change: ₱46.00</span>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="p-5 hover:bg-gray-50/80 transition-colors receipt-card" data-payment="cash" data-search="#1 admin ">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex flex-col items-center justify-center font-black">
+                        <span class="text-[10px] text-indigo-400 font-bold">#</span>
+                        <span class="text-sm leading-none">1</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h4 class="font-black text-gray-900 text-base">₱159.00</h4>
+                            
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                    Cash Sale
+                                </span>
+                            
+                        </div>
+                        <p class="text-xs text-gray-400 mt-0.5 flex items-center gap-2">
+                            <span><i data-lucide="clock" class="w-3 h-3 inline mr-1"></i> Dec 20, 2026 01:43 PM</span>
+                            <span>•</span>
+                            <span><i data-lucide="user" class="w-3 h-3 inline mr-1"></i> admin</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleReceipt(1)" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition-colors flex items-center gap-1.5">
+                        Items Details <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" id="chevron-1"></i>
+                    </button>
+                    
+                    
+                    <form method="POST" action="/receipts/delete/1" onsubmit="return confirm('Permanently delete Receipt #1? Stock levels will not be reverted.');">
+                        <button type="submit" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors" title="Delete Receipt">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                    
+                </div>
+            </div>
+
+            <!-- Itemized Receipt Breakdown -->
+            <div id="receipt-details-1" class="hidden mt-4 pt-4 border-t border-dashed border-gray-200">
+                <div class="bg-gray-50 rounded-2xl p-4 border border-gray-100 max-w-2xl">
+                    <h5 class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-3">Itemized Items Sold</h5>
+                    <div class="space-y-2">
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Coca-Cola 1.5L</span>
+                                <span class="text-gray-400 ml-2">(1.0 pcs @ ₱75.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱75.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-gray-800">Piattos Cheese 85g</span>
+                                <span class="text-gray-400 ml-2">(2.0 pcs @ ₱42.00)</span>
+                            </div>
+                            <span class="font-bold text-gray-900">₱84.00</span>
+                        </div>
+                        
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-gray-200 text-xs space-y-1">
+                        <div class="flex justify-between text-gray-500">
+                            <span>Subtotal</span>
+                            <span>₱159.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between font-black text-sm text-gray-900 pt-1">
+                            <span>Total Payable</span>
+                            <span>₱159.00</span>
+                        </div>
+                        
+                        <div class="flex justify-between text-gray-500 pt-1">
+                            <span>Cash Tended: ₱200.00</span>
+                            <span class="font-bold text-emerald-700">Change: ₱41.00</span>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        function toggleMobileMenu() {
+            const drawer = document.getElementById('mobileMenuDrawer');
+            const overlay = document.getElementById('mobileMenuOverlay');
+            if (drawer.classList.contains('-translate-x-full')) {
+                drawer.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                drawer.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // Web Audio Synthesizer for immediate, lag-free UI Sound Effects
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playAudio(type) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new AudioCtx();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    osc.frequency.exponentialRampToValueAtTime(300, now + 0.04);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.04);
+                    osc.start(now);
+                    osc.stop(now + 0.04);
+                } else if (type === 'add') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'delete') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.exponentialRampToValueAtTime(150, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'success') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                }
+            } catch(e) {}
+        }
+    </script>
+    
+<script>
+    function toggleReceipt(id) {
+        const details = document.getElementById(`receipt-details-${id}`);
+        const chevron = document.getElementById(`chevron-${id}`);
+        
+        if (details.classList.contains('hidden')) {
+            details.classList.remove('hidden');
+            chevron.classList.add('rotate-180');
+        } else {
+            details.classList.add('hidden');
+            chevron.classList.remove('rotate-180');
+        }
+    }
+
+    function filterReceipts() {
+        const search = document.getElementById('receiptSearch').value.toLowerCase();
+        const type = document.getElementById('typeFilter').value;
+
+        document.querySelectorAll('.receipt-card').forEach(card => {
+            const cardSearch = card.dataset.search.toLowerCase();
+            const cardPayment = card.dataset.payment;
+
+            const matchesSearch = cardSearch.includes(search);
+            const matchesType = (type === 'all' || cardPayment === type);
+
+            card.style.display = (matchesSearch && matchesType) ? '' : 'none';
+        });
+    }
+</script>
+
+</body>
+</html>
