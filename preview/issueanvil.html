@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><title>issueanvil — zsh</title>
+<style>
+body{margin:0;padding:40px;background:linear-gradient(135deg,#0f172a,#1e293b);display:flex;justify-content:center;font-family:"DejaVu Sans Mono","JetBrains Mono",ui-monospace,Menlo,monospace}
+.win{background:#1e1e2e;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:hidden;border:1px solid #313244}
+.bar{display:flex;align-items:center;gap:8px;padding:11px 14px;background:#181825;color:#a6adc8;font:13px system-ui,sans-serif}
+.bar i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.bar span{flex:1;text-align:center;margin-right:52px}
+pre{margin:0;padding:16px 18px;color:#cdd6f4;font:inherit;font-size:14px;line-height:1.35;white-space:pre-wrap;width:112ch}
+.w1,.w2{display:inline-block;overflow:hidden;text-align:center;vertical-align:bottom;line-height:1.35}
+.w1{width:1ch}.w2{width:2ch}
+</style></head><body><div class="win"><div class="bar"><i style="background:#f38ba8"></i><i style="background:#f9e2af"></i><i style="background:#a6e3a1"></i><span>issueanvil — zsh</span></div><pre><span style="color:#a6e3a1;font-weight:700">➜</span> <span style="color:#94e2d5">issueanvil</span> issueanvil --config examples/issueanvil.yml duplicate-check \
+    --event fixtures/events/issues.opened.json --candidates fixtures/api/open_issues.json
+<span style="color:#a6e3a1"> INFO</span> plan ready <span style="font-style:italic">command</span><span style="opacity:.65">=</span>DuplicateCheck <span style="font-style:italic">target</span><span style="opacity:.65">=</span>&quot;octo-org/octo-repo#42&quot; <span style="font-style:italic">actions</span><span style="opacity:.65">=</span>2 <span style="font-style:italic">skipped</span><span style="opacity:.65">=</span>false <span style="font-style:italic">dry_run</span><span style="opacity:.65">=</span>true
+{
+  &quot;dry_run&quot;: true,
+  &quot;command&quot;: &quot;duplicate-check&quot;,
+  &quot;target&quot;: {
+    &quot;repository&quot;: &quot;octo-org/octo-repo&quot;,
+    &quot;number&quot;: 42
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;type&quot;: &quot;add_labels&quot;,
+      &quot;labels&quot;: [
+        &quot;possible-duplicate&quot;
+      ]
+    },
+    {
+      &quot;type&quot;: &quot;comment&quot;,
+      &quot;body&quot;: &quot;&lt;!-- issueanvil:duplicate-check --&gt;\nThis issue may be a duplicate of:\n\n- #17 Crash when loading config file with tab characters (similarity 0.58)\n\n_Found by IssueAnvil&#x27;s deterministic similarity check. A maintainer should confirm before closing anything._\n&quot;
+    }
+  ],
+  &quot;notes&quot;: [
+    &quot;compared against 4 issues; 1 at or above threshold 0.5&quot;
+  ]
+}
+<span style="color:#a6e3a1;font-weight:700">➜</span> <span style="color:#94e2d5">issueanvil</span> ▋</pre></div></body></html>
