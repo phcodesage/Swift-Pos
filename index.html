@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="SwiftPOS is a lightweight point-of-sale web app for small stores, market stalls and sari-sari stores in the Philippines. It runs in the browser on a phone or a laptop, and it keeps track of utang too." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SwiftPOS — phcodesage" />
+    <meta property="og:description" content="SwiftPOS is a lightweight point-of-sale web app for small stores, market stalls and sari-sari stores in the Philippines. It runs in the browser on a phone or a laptop, and it keeps track of utang too." />
+    <meta property="og:image" content="https://phcodesage.github.io/Swift-Pos/img/swiftpos-banner.webp" />
+    <meta property="og:url" content="https://phcodesage.github.io/Swift-Pos/" />
+    <link rel="canonical" href="https://phcodesage.github.io/Swift-Pos/" />
+    <link rel="icon" type="image/png" sizes="512x512" href="favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon.png" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" />
+    <link rel="stylesheet" href="site.css" />
+    <title>SwiftPOS — Open-source project by Rechcel Toledo (phcodesage)</title>
+  </head>
+  <body data-analytics-project="swiftpos">
+    <div class="shell">
+      <header class="topbar"><a class="brand" href="https://phcodesage.github.io/"><img class="brand-avatar" src="img/brand-avatar.png" alt="" width="30" height="30" /> PHCODESAGE</a><a class="back" href="https://phcodesage.github.io/projects/">All projects</a></header>
+      <main>
+        <section class="hero">
+          <p class="eyebrow">Open source · Point of sale</p>
+          <h1>A cash register for the <em>sari-sari store.</em></h1>
+          <p class="lead">SwiftPOS is a lightweight point-of-sale web app for small stores, market stalls and sari-sari stores in the Philippines. It runs in the browser on a phone or a laptop, and it keeps track of utang too.</p>
+          <div class="hero-actions"><a class="button" href="https://github.com/phcodesage/Swift-Pos" target="_blank" rel="noreferrer">View on GitHub <svg class="arrow-icon" data-direction="up-right" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10" /></svg></a></div>
+        </section>
+        <figure class="project-preview"><img src="img/swiftpos-banner.webp" alt="SwiftPOS product grid, sales cart and finance dashboard." width="1376" height="768" loading="eager" /><figcaption>SwiftPOS product grid, sales cart and finance dashboard.</figcaption></figure>
+        <section class="facts" aria-label="Project facts"><div class="fact"><div class="fact-label">Built for</div><div class="fact-value">Small stores, market stalls and sari-sari stores</div></div><div class="fact"><div class="fact-label">Stack</div><div class="fact-value">Python, Flask, SQLAlchemy, Jinja, Tailwind, SQLite</div></div><div class="fact"><div class="fact-label">Status</div><div class="fact-value">Open source, runs on your own computer</div></div></section>
+        <section class="content">
+          <aside><p class="eyebrow">The idea</p><h2>Everything a small store owner checks at closing time, in one screen.</h2></aside>
+          <div><div class="panel"><h2>What it does</h2><ul><li><b>Fast checkout:</b> a product grid with in-cart counts, items sold by piece or by the kilo, and discounts in pesos.</li><li><b>Utang ledger:</b> keeps each borrower’s balance, takes partial or full payments, and adds them back to the day’s income.</li><li><b>Cashier shifts:</b> records the starting cash in the drawer and shows the shift’s income as it grows.</li><li><b>Profit reports:</b> gross income, cost of goods sold, expenses and net profit for today, this week, month, year or all time.</li><li><b>Receipts and history:</b> printable receipts, a full transaction history and CSV export.</li><li><b>Product photos:</b> a media library where the owner can drag in their own product pictures.</li></ul></div><div class="panel"><h2>Two roles</h2><p>An admin sees the dashboard, finances, stock and cashier accounts. A cashier gets the sales register, the utang ledger and shifts, and nothing else.</p></div><div class="panel"><h2>Try it on your computer</h2><p>You need Python 3.12 or newer.</p><pre class="code"><code>git clone https://github.com/phcodesage/Swift-Pos.git
+cd Swift-Pos
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python app.py
+# then open http://127.0.0.1:5002/</code></pre></div></div>
+        </section>
+        <section class="cta">
+          <h2>Need something like this for your business?</h2>
+          <p>I build web apps, tools and AI features for small businesses and startups, with a fixed price agreed before I start.</p>
+          <a class="button" href="https://phcodesage.github.io/#contact">Get a free quote</a>
+        </section>
+      </main>
+      <footer class="footer"><a href="https://phcodesage.github.io/">Rechcel Toledo · phcodesage</a> · <a href="https://phcodesage.github.io/projects/">All projects</a> · <a href="https://phcodesage.github.io/resume.html">Resume</a></footer>
+    </div>
+  </body>
+</html>
