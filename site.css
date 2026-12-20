@@ -280,3 +280,13 @@ a:focus-visible .arrow-icon[data-direction="up-right"] {
     transform: none;
   }
 }
+
+/* Project theme */
+
+:root { --ink:#0f172a; --paper:#f8fafc; --teal:#4f46e5; --teal-dark:#4338ca; --teal-soft:#eef2ff; --orange:#10b981; --amber:#34d399; --cyan:#c7d2fe; --muted:#475569; --line:#e2e8f0; --surface:#ffffff; --shadow:0 18px 45px rgba(79,70,229,.16); }
+body, h1, h2, h3, .brand, .step b, .hub-card b { font-family:"Plus Jakarta Sans", system-ui, sans-serif; }
+.hero { background: linear-gradient(135deg,#0f172a 0%,#1e1b4b 55%,#4338ca 120%); }
+.hero h1 em { color:#34d399; }
+.button { color:#4338ca; }
+.panel:nth-child(3n+1) { border-top-color:#4f46e5; } .panel:nth-child(3n+2) { border-top-color:#10b981; } .panel:nth-child(3n+3) { border-top-color:#818cf8; }
+.cta { background:#eef2ff; } .cta .button { background:#4f46e5; border-color:#4f46e5; }
